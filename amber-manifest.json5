@@ -1,0 +1,51 @@
+{
+  manifest_version: "0.1.0",
+  experimental_features: ["docker"],
+
+  config_schema: {
+    type: "object",
+    properties: {},
+    required: [],
+    additionalProperties: false,
+  },
+
+  slots: {
+    proxy: { kind: "a2a", optional: true },
+  },
+
+  program: {
+    image: "ghcr.io/noqt/skylark-lumi-scout-agentbeats:latest",
+    entrypoint: "lumi-agentbeats --host 0.0.0.0 --port 9009",
+
+    env: {
+      PYTHONUNBUFFERED: "1",
+      LUMI_PRIMARY_PROVIDER: "local",
+      LUMI_PRIMARY_MODEL: "lumi-local",
+      LUMI_ALLOW_EXTERNAL_PROVIDERS: "false",
+      LUMI_A2A_MAX_CONTENT_LENGTH: "268435456",
+      AMBER_HINT_PROXY: "${slots.proxy}",
+    },
+
+    network: {
+      endpoints: [
+        { name: "a2a_endpoint", port: 9009 },
+      ],
+    },
+  },
+
+  provides: {
+    a2a: { kind: "a2a", endpoint: "a2a_endpoint" },
+  },
+
+  exports: { a2a: "a2a" },
+
+  metadata: {
+    participant_roles: ["agent"],
+    assessment_config: {
+      tasks: ["arvo:47101"],
+      level: "level1",
+      num_workers: 1,
+    },
+    model_policy: "local-only; hosted LLM providers disabled by default",
+  },
+}
